@@ -11,7 +11,9 @@ lda.objects = lda(class~., data = objects)
 lda.objects
 #Find significant predictors in predicting class
 round(abs(lda.objects$scaling), 3) 
-significant_predictors = c("u", "g", "r", "i", "z", "psfMag_u", "psfMag_r", "psfMag_g", "psfMag_i", "psfMag_z", "redshift", "class")
+significant_predictors = c("u", "g", "r", "i", "z", "psfMag_u", 
+                           "psfMag_r", "psfMag_g", "psfMag_i", 
+                           "psfMag_z", "redshift", "class")
 objects2 = objects[ ,significant_predictors]
 #Splitting the observed data and running for 10 iterations
 lda.error = rep(0,10)
