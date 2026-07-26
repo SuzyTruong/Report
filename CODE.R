@@ -1,23 +1,18 @@
 #Import dataset
 SDSS_DR18 = read.csv("~/Desktop/SDSS_DR18.csv", header = TRUE)
-
 #Clean data and remove unnecessary variables
 objects = SDSS_DR18[, -c(1,2,10,11,12,13,14,15,16)]
-
 #Convert the categorical variable into factor
 objects$class = as.factor(objects$class)
-
 #Fit the LDA model with 33 predictors
 library(MASS)
 set.seed(100)
 lda.objects = lda(class~., data = objects)
 lda.objects
-
 #Find significant predictors in predicting class
 round(abs(lda.objects$scaling), 3) 
 significant_predictors = c("u", "g", "r", "i", "z", "psfMag_u", "psfMag_r", "psfMag_g", "psfMag_i", "psfMag_z", "redshift", "class")
 objects2 = objects[ ,significant_predictors]
-
 #Splitting the observed data and running for 10 iterations
 lda.error = rep(0,10)
 for (i in 1:10){
@@ -29,7 +24,6 @@ for (i in 1:10){
   pred = predict(fit.lda, newdata = test_set)
   lda.error[i] = mean(pred$class != test_set$class)
 }
-
 #Calculate the mean test prediction error of the model for all of the 10 iterations
 mce.lda = mean(lda.error)
 
