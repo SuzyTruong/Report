@@ -1,29 +1,13 @@
 #Import dataset
-SDSS_DR18 <- read.csv("~/Desktop/SDSS_DR18.csv", header = TRUE)
-View(SDSS_DR18)
-summary(SDSS_DR18)
+SDSS_DR18 = read.csv("~/Desktop/SDSS_DR18.csv", header = TRUE)
 
 #Clean data and remove unnecessary variables
 objects = SDSS_DR18[, -c(1,2,10,11,12,13,14,15,16)]
-View(objects)
-dim(objects) #100000 observations and 33 predictors + 1 response var
 
 #Convert the categorical variable into factor
-str(objects)
-'''
-objects$ra = as.numeric(objects$ra)
-objects$dec = as.numeric(objects$dec)
-objects$u = as.numeric(objects$u)
-objects$g = as.numeric(objects$g)
-objects$r = as.numeric(objects$r)
-objects$i = as.numeric(objects$i)
-objects$z = as.numeric(objects$z)
-objects$redshift = as.numeric(objects$redshift)
-'''
 objects$class = as.factor(objects$class)
-str(objects)
 
-#Fit the LDA model with all variables
+#Fit the LDA model with 33 predictors
 library(MASS)
 set.seed(100)
 lda.objects = lda(class~., data = objects)
@@ -34,22 +18,7 @@ round(abs(lda.objects$scaling), 3)
 significant_predictors = c("u", "g", "r", "i", "z", "psfMag_u", "psfMag_r", "psfMag_g", "psfMag_i", "psfMag_z", "redshift", "class")
 objects2 = objects[ ,significant_predictors]
 
-#Split the observed data into 80% training set and 20% test set (with only significant variables)
-set.seed(100)
-sample = sample(1:nrow(objects2), nrow(objects2)*0.8)
-train = objects2[sample,]
-test = objects2[-sample,]
-
-#Train the LDA model on the training data
-lda.objects2 = lda(class~., data = train)
-lda.objects2 #the most important model summaries
-
-#Test MSE, calculate prediction error on left out testing data 
-pred = predict(lda.objects2, newdata = test)
-table(pred$class, test$class)
-mean(pred$class != test$class)
-
-#Repeat the subdivision 10 times
+#Splitting the observed data and running for 10 iterations
 lda.error = rep(0,10)
 for (i in 1:10){
   set.seed(i)
@@ -65,16 +34,7 @@ for (i in 1:10){
 mce.lda = mean(lda.error)
 
 
-#Correlation matrix
-numeric_data = objects[, sapply(objects, is.numeric)]
-cor_matrix = cor(as.matrix(numeric_data))
-round(cor_matrix, 3)
 
-#Split the data into 80% training set and 20% test set
-set.seed(100)
-sample2 = sample(1:nrow(objects), nrow(objects)*0.8)
-train2 = objects[sample2,]
-test2 = objects[-sample2,]
 
 #Decision Tree model
 library(tree)
@@ -83,7 +43,6 @@ tree.objects = tree(class ~ ., data = train2)
 summary(tree.objects)
 plot(tree.objects)
 text(tree.objects, pretty = 0)
-
 
 #Splitting to training and test data (repeat 10 times)
 library(tree)
